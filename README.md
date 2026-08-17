@@ -72,15 +72,15 @@ Entre os critérios analisados estão:
 ## Screenshot Sucesso Provavel
 <div align="center">
   <p><strong>Formulario Login</strong> vs <strong>Login Concluido</strong></p>
-  <img src="campos_login_detectados.png" width="45%">
-  <img src="login_concluido" width="45%">
+  <img src="evidencias/campos_login_detectados.png" width="45%">
+  <img src="evidencias/login_concluido" width="45%">
 </div>
 
 ## Screenshot Falha Provavel
 <div align="center">
   <p><strong>Formulario Login</strong> vs <strong>Falha Login</strong></p>
-  <img src="campos_login_detectados_falha.png" width="45%">
-  <img src="falha_login" width="45%">
+  <img src="evidencias/campos_login_detectados_falha.png" width="45%">
+  <img src="evidencias/falha_login" width="45%">
 </div>
 
 ### Geração de relatório
