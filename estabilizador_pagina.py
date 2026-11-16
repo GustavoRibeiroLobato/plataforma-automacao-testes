@@ -1,4 +1,5 @@
 from time import sleep
+
 def coletar_estado(page):
     """
     Coleta informações do estado atual da página.
@@ -16,8 +17,66 @@ def coletar_estado(page):
             "() => document.body.scrollHeight"
         ),
         "texto": texto,
-        "texto_tamanho": len(texto)
+        "texto_tamanho": len(texto),
+        "mensagens": coletar_mensagens_visiveis(page)
     }
+
+
+def coletar_mensagens_visiveis(page):
+    """
+    Coleta mensagens exibidas em elementos normalmente
+    utilizados para apresentar erros ou notificações.
+    """
+
+    seletores = [
+        '[role="alert"]',
+        '[aria-live]',
+        '[id*="error" i]',
+        '[class*="error" i]',
+        '.alert',
+        '.invalid'
+    ]
+
+    mensagens = []
+
+    for seletor in seletores:
+
+        elementos = page.locator(seletor)
+
+        try:
+            quantidade = elementos.count()
+        except Exception:
+            continue
+
+        for i in range(quantidade):
+
+            elemento = elementos.nth(i)
+
+            try:
+                if elemento.is_visible():
+
+                    texto = elemento.inner_text().strip()
+
+                    if not texto:
+                        continue
+
+                    mensagem = {
+                        "seletor": seletor,
+                        "id": elemento.get_attribute("id"),
+                        "classe": elemento.get_attribute("class"),
+                        "texto": texto
+                    }
+
+                    # Evita registrar o mesmo elemento mais de uma vez.
+                    if mensagem not in mensagens:
+                        mensagens.append(mensagem)
+
+            except Exception:
+                continue
+
+    return mensagens
+
+
 def esperar_pagina_estavel(page,
                          intervalo=0.2,
                          estabilidade=3,

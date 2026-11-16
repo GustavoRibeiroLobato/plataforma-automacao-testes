@@ -1,6 +1,6 @@
 # Plataforma de Automação de Testes Web
 
-Plataforma desenvolvida em Python para automação e análise de testes de login em aplicações web.
+Plataforma desenvolvida em Python para automação e análise de testes funcionais de login em aplicações web.
 
 O projeto utiliza Playwright para identificar automaticamente campos de autenticação, preencher formulários, executar tentativas de login e analisar as alterações ocorridas na aplicação.
 
@@ -14,12 +14,13 @@ A ferramenta utiliza diferentes estratégias para identificar:
 - Campo de senha;
 - Botão de login.
 
-Após a identificação dos elementos, o sistema realiza a tentativa de autenticação e coleta evidências para determinar o resultado provável do teste.
+Após a identificação dos elementos, o sistema realiza uma tentativa de autenticação e coleta evidências para determinar o resultado provável do teste.
 
 ## Tecnologias
 
 - Python
 - Playwright
+- Pytest
 - HTML
 - CSS
 - Git
@@ -27,19 +28,19 @@ Após a identificação dos elementos, o sistema realiza a tentativa de autentic
 
 ## Funcionalidades
 
-### Detecção automática de elementos
+### 1. Detecção automática de elementos
 
 A ferramenta utiliza diferentes estratégias para localizar os elementos do formulário:
 
-- `get_by_label()`
-- `get_by_placeholder()`
-- Seletores por `id`
-- Seletores por `name`
-- Seletores por tipo de input
-- Análise estrutural do formulário
-- Análise de atributos de botões
+- `get_by_label()`;
+- `get_by_placeholder()`;
+- Seletores por `id`;
+- Seletores por `name`;
+- Seletores por tipo de input;
+- Análise estrutural do formulário;
+- Análise de atributos de botões.
 
-### Estabilização da página
+### 2. Estabilização da página
 
 Após a tentativa de login, a aplicação aguarda a estabilização da página antes de realizar a avaliação.
 
@@ -49,7 +50,7 @@ São analisados:
 - Altura da página;
 - Tamanho do conteúdo textual.
 
-### Avaliação baseada em evidências
+### 3. Avaliação baseada em evidências
 
 O resultado do login é determinado por um sistema de pontuação.
 
@@ -63,27 +64,7 @@ Entre os critérios analisados estão:
 - Alteração da altura da página;
 - Alteração da URL.
 
-## Classificação
-
-- pontos ≥ 5    ->    SUCESSO PROVÁVEL
-- pontos ≤ -5    ->    FALHA PROVÁVEL
-- do contrário  resutado é inconclusivo 
-
-## Screenshot Sucesso Provavel
-<div align="center">
-  <p><strong>Formulario Login</strong> vs <strong>Login Concluido</strong></p>
-  <img src="campos_login_detectados.png" width="45%">
-  <img src="login_concluido" width="45%">
-</div>
-
-## Screenshot Falha Provavel
-<div align="center">
-  <p><strong>Formulario Login</strong> vs <strong>Falha Login</strong></p>
-  <img src="campos_login_detectados_falha.png" width="45%">
-  <img src="falha_login" width="45%">
-</div>
-
-### Geração de relatório
+### 4. Geração de relatório
 
 Ao final do teste, a ferramenta gera um relatório HTML contendo:
 
@@ -98,6 +79,38 @@ Ao final do teste, a ferramenta gera um relatório HTML contendo:
 - Classificação;
 - Evidências encontradas.
 
+## Classificação dos resultados
+
+A ferramenta utiliza a pontuação obtida na avaliação para classificar o resultado:
+
+| Pontuação | Classificação |
+|---|---|
+| Maior ou igual a 5 | SUCESSO PROVÁVEL |
+| Menor ou igual a -5 | FALHA PROVÁVEL |
+| Entre -5 e 5 | INCONCLUSIVO |
+
+As classificações representam uma estimativa baseada nas evidências coletadas, não uma garantia absoluta do resultado da autenticação.
+
+## Evidências visuais
+
+### Sucesso provável
+
+**Formulário de login e login concluído**
+
+<div align="center">
+  <img src="campos_login_detectados.png" width="45%">
+  <img src="login_concluido.png" width="45%">
+</div>
+
+### Falha provável
+
+**Formulário de login e tentativa de autenticação com falha**
+
+<div align="center">
+  <img src="campos_login_detectados_falha.png" width="45%">
+  <img src="falha_login.png" width="45%">
+</div>
+
 ## Estrutura do projeto
 
 ```text
@@ -109,76 +122,96 @@ Ao final do teste, a ferramenta gera um relatório HTML contendo:
 ├── avaliador_login.py
 ├── palavras_chave.py
 ├── relatorio.py
+├── evidencias/
+├── tests/
+│   ├── conftest.py
+│   ├── test_avaliador_login.py
+│   ├── test_detector_campos.py
+│   ├── test_estabilizador_pagina.py
+│   ├── test_fluxo_login.py
+│   └── test_relatorio.py
 ├── requirements.txt
 ├── README.md
-└── .gitignore
+├── .gitignore
+└── LICENSE
+```
 
-## ▶️ Como executar o projeto
+## Como executar o projeto
 
 ### 1. Clone o repositório
 
+```bash
+git clone https://github.com/GustavoRibeiroLobato/plataforma-automacao-testes
+cd Plataforma de teste
 ```
-git clone https://github.com/seu-usuario/plataforma-automacao-testes.git
-cd organizador-de-arquivos
-```
-
----
 
 ### 2. Crie um ambiente virtual
 
-```
+```bash
 python -m venv .venv
 ```
-
----
 
 ### 3. Ative o ambiente virtual
 
 **Windows:**
 
-```
+```bash
 .venv\Scripts\activate
 ```
 
-
 ### 4. Instale as dependências
 
-```
+```bash
 pip install -r requirements.txt
 ```
 
----
-
 ### 5. Instale os navegadores do Playwright
 
-```
+```bash
 playwright install
 ```
 
----
+### 6. Execute a plataforma
 
-### 6. Execute o projeto
-
-```
+```bash
 python usuario.py
 ```
 
----
+### 7. Informe os dados para o teste
 
-### 7. Informe
-
-```
+```text
 Link: URL_DO_SITE
 Usuario: USUARIO
 Senha: SENHA
 ```
 
----
-# Autor
+## Testes automatizados
 
-### Desenvolvido por Gustavo Ribeiro Lobato
-- [Acesse o meu GitHub](https://github.com/GustavoRibeiroLobato).
-- [Me adicione no LinkedIn](www.linkedin.com/in/gustavo-ribeiro-lobato).
+O projeto utiliza Pytest para verificar o funcionamento dos módulos e das funcionalidades internas da plataforma.
 
-# Licença
-### Este projeto está sob a licença MIT.
+Para executar a suíte de testes, utilize:
+
+```bash
+pytest -v
+```
+
+**Resultado atual:** 54 testes automatizados aprovados.
+
+Os testes verificam componentes como:
+
+- Detecção de campos;
+- Avaliação dos resultados;
+- Estabilização da página;
+- Fluxo de execução;
+- Geração de relatórios.
+
+## Autor
+
+**Desenvolvido por Gustavo Ribeiro Lobato**
+
+- [GitHub](https://github.com/GustavoRibeiroLobato)
+- [LinkedIn](https://www.linkedin.com/in/gustavo-ribeiro-lobato/)
+
+## Licença
+
+Este projeto está sob a licença MIT. Consulte o arquivo `LICENSE` para mais informações.

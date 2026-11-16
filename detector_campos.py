@@ -18,6 +18,10 @@ def detectar_elemento(lista_locator:list):
 def encontrar_campo_email(page):
 
     locators = [
+        (page.get_by_label("Username"), "Label - Username"),
+        (page.get_by_placeholder("Username"), "Placeholder - Username"),
+        (page.locator("#username"), "ID - #username"),
+        (page.locator("[name='username']"), "Atributo name = 'username'"),
         (page.get_by_label("Email"), "Label - Email"),
         (page.get_by_placeholder("Email"), "Placeholder - Email"),
         (page.locator("#email"), "ID - #email"),
@@ -41,19 +45,129 @@ def encontrar_campo_senha(page):
     ]
     return detectar_elemento(locators)
 
+
+def eh_botao_login(botao):
+    texto = (botao.inner_text() or "").lower()
+
+    aria = (botao.get_attribute("aria-label") or "").lower()
+    title = (botao.get_attribute("title") or "").lower()
+
+    identificador = (botao.get_attribute("id") or "").lower()
+    classe = (botao.get_attribute("class") or "").lower()
+    tipo = (botao.get_attribute("type") or "").lower()
+    value = (botao.get_attribute("value") or "").lower()
+    name = (botao.get_attribute("name") or "").lower()
+
+
+    # Todas as informações disponíveis para exclusão.
+    metadados = (
+        f"{texto} {aria} {title} {identificador} "
+        f"{classe} {tipo} {value} {name}"
+    )
+
+    # 1. Rejeita controles auxiliares.
+    if any(
+        palavra in metadados
+        for palavra in PALAVRAS["IGNORAR_BOTOES"]
+    ):
+        return False
+
+    # 2. Verifica informações que identificam a ação.
+    rotulo = f"{texto} {aria} {title} {value}".strip()
+
+    identificadores_login = f"{identificador} {name}"
+
+    if any(palavra in rotulo for palavra in PALAVRAS["botao"]):
+        return True
+
+    if any(
+        palavra in identificadores_login
+        for palavra in ("login", "signin", "submit", "acessar")
+    ):
+        return True
+
+    print("DEBUG texto:", repr(texto))
+    print("DEBUG aria:", repr(aria))
+    print("DEBUG title:", repr(title))
+    print("DEBUG value:", repr(value))
+    print("DEBUG rotulo:", repr(rotulo))
+    print("DEBUG tipo:", repr(tipo))
+
+    #3. Se existe um rótulo, mas ele não indica login,
+    # não considera o botão como botão de autenticação.
+    if rotulo:
+        return False
+    
+    # 4. Submit sem rótulo pode ser aceito como evidência
+    # estrutural, desde que não tenha sido rejeitado antes.
+    if tipo == "submit":
+        return True
+
+    return False
+
+
+
 def encontrar_botao_login(page):
+
     locators = [
-        (page.locator("div[role='none'] >> text=Entrar"), "Texto 'Entrar' dentro de Div estrutural (role='none')"),
-        (page.get_by_text("Log in", exact=True), "Texto exato - Log in"),
-        (page.get_by_role("button", name="Entrar"), "Role button - Entrar"),
-        (page.get_by_role("button", name="Login"), "Role button - Login"),
-        (page.get_by_role("button", name="Log In"), "Role button - Log In"),
-        (page.locator("button[type='submit']"), "Selector CSS submit"),
-        (page.locator("#login-button"), "ID - #login-button"),
-        (page.locator("form button"), "Tag button dentro da tag form"),
-        (page.get_by_text("Entrar", exact=True), "Texto exato - Entrar")
+        (
+            page.get_by_role("button", name="Acessar", exact=True),
+            "Role button - Acessar"
+        ),
+        (
+            page.get_by_role("button", name="Entrar", exact=True),
+            "Role button - Entrar"
+        ),
+        (
+            page.get_by_role("button", name="Login", exact=True),
+            "Role button - Login"
+        ),
+        (
+            page.get_by_role("button", name="Log In", exact=True),
+            "Role button - Log In"
+        ),
+        (
+            page.get_by_role("button", name="Submit", exact=True),
+            "Role button - Submit"
+        ),
+        (
+            page.locator("#submit"),
+            "ID - #submit"
+        ),
+        (
+            page.locator("button[type='submit']"),
+            "CSS - Button submit"
+        ),
+        (
+            page.locator("input[type='submit']"),
+            "CSS - Input submit"
+        ),
+        (
+            page.locator("#login-button"),
+            "ID - #login-button"
+        ),
     ]
-    return detectar_elemento(locators)
+
+    for locator, origem in locators:
+        try:
+            if locator.count() != 1:
+                continue
+
+            candidato = locator.first
+
+            candidato.wait_for(
+                state="visible",
+                timeout=500
+            )
+
+            if eh_botao_login(candidato):
+                return candidato, origem
+
+        except Exception:
+            continue
+
+    return None, None
+
 
 
 def detectar_por_estrutura(page):
@@ -107,55 +221,21 @@ def detectar_por_estrutura(page):
 
         botao = buttons.nth(i)
 
-        texto = (
-            botao.inner_text() or ""
-        ).lower()
+        try:
+            if not botao.is_visible():
+                continue
 
-        aria = (
-            botao.get_attribute("aria-label") or ""
-        ).lower()
+            if eh_botao_login(botao):
 
-        identificador = (
-            botao.get_attribute("id") or ""
-        ).lower()
+                resultado["botao"] = {
+                    "locator": botao,
+                    "origem": "Estrutura (button)"
+                }
 
-        tipo = (
-            botao.get_attribute("type") or ""
-        ).lower()
-        
-        value = (
-            botao.get_attribute("value") or ""
-            ).lower()
+                break
 
-        name = (
-            botao.get_attribute("name") or ""
-            ).lower()
-
-        class_name = (
-            botao.get_attribute("class") or ""
-            ).lower()
-
-
-        descricao = f"{texto} {aria} {identificador} {tipo} {value} {name} {class_name}"
-
-        print("=" * 50)
-        print("Botão", i)
-        print("Texto:", texto)
-        print("Aria:", aria)
-        print("ID:", identificador)
-        print("Tipo:", tipo)
-        print("Tudo:", descricao)
-        
-        
-        if any(p in descricao for p in PALAVRAS["IGNORAR_BOTOES"]):
+        except Exception:
             continue
-
-        if any(p in descricao for p in PALAVRAS["botao"]):
-            resultado["botao"] = {
-                "locator": botao,
-                "origem": "Estrutura (button)"
-            }
-            break
 
     print("Quantidade de botões:", buttons.count())
     print("Buttons:", form.locator("button").count())
@@ -179,23 +259,69 @@ def analisador_formulario_autenticacao(page):
     senha, nome_senha = encontrar_campo_senha(page)
     botao, nome_botao = encontrar_botao_login(page)
 
-    if usuario is not None and senha is not None:
+    if usuario is not None:
         resultado["usuario"] = {
-                                "locator": usuario,
-                                "origem": nome_usuario
-                                }
-        resultado["senha"] =   {
-                                "locator": senha,
-                                "origem": nome_senha
-                                }
-        resultado["botao"] =   {
-                                "locator": botao,
-                                "origem": nome_botao
-                                }
+            "locator": usuario,
+            "origem": nome_usuario
+        }
+
+    if senha is not None:
+        resultado["senha"] = {
+            "locator": senha,
+            "origem": nome_senha
+        }
+
+    if botao is not None:
+        resultado["botao"] = {
+            "locator": botao,
+            "origem": nome_botao
+        }
+
+    # SEGUNDA ESTRATÉGIA: ANÁLISE ESTRUTURAL
+    # Executada somente quando algum elemento estiver faltando.
+
+    campos = ("usuario", "senha", "botao")
+    if any(resultado[campo] is None for campo in campos):
+
+        estrutural = detectar_por_estrutura(page)
+
+        for campo in campos:
+
+            # Só utiliza o resultado estrutural
+            # quando o elemento ainda não foi encontrado.
+
+            if resultado[campo] is None and estrutural.get(campo) is not None:
+                resultado[campo] = estrutural[campo]
+
+    # IDENTIFICA AS ESTRATÉGIAS UTILIZADAS
+
+    origens = [
+        resultado[campo]["origem"]
+        for campo in campos
+        if resultado[campo] is not None
+    ]
+
+    utilizou_estrutura = any(
+        origem.startswith("Estrutura")
+        for origem in origens
+    )
+
+    utilizou_conhecidos = any(
+        not origem.startswith("Estrutura")
+        for origem in origens
+    )
+
+    if utilizou_estrutura and utilizou_conhecidos:
+        resultado["metodo"] = "Detecção híbrida"
+
+    elif utilizou_estrutura:
+        resultado["metodo"] = "Análise estrutural"
+
+    elif utilizou_conhecidos:
         resultado["metodo"] = "Locators conhecidos"
 
-        return resultado
+    else:
+        resultado["metodo"] = "Nenhuma estratégia identificou elementos"
 
-    # Segunda tentativa
-    return detectar_por_estrutura(page)
+    return resultado
 

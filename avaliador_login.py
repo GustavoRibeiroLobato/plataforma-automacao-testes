@@ -17,6 +17,7 @@ def procurar_palavras(texto, palavras):
 
     return encontradas
 
+
 def avaliar_login(link, estado_antes, estado_depois,
                   campo_usuario, campo_senha, botao, tempo_deteccao, metodo, url_inicial, url_final):
     """
@@ -31,33 +32,62 @@ def avaliar_login(link, estado_antes, estado_depois,
     evidencias = []
     fatores = []
 
-    # 1. Indicadores de erro
-    erros = procurar_palavras(
-        estado_depois["texto"],
-        PALAVRAS["erro"]
-        )
-    if erros:
-    
-            pontos -= 10
+        # 1. Indicadores de erro em mensagens visíveis
 
-            fatores.append({
+    mensagens_antes = estado_antes.get("mensagens", [])
+    mensagens_depois = estado_depois.get("mensagens", [])
+
+    novas_mensagens = []
+
+    for depois in mensagens_depois:
+        mensagem_anterior = next(
+            (
+                antes for antes in mensagens_antes
+                if antes["id"] == depois["id"]
+                and antes["seletor"] == depois["seletor"]
+            ),
+            None
+        )
+
+        # Considera nova quando o elemento não existia antes
+        # ou quando seu texto ou sua classe foram alterados.
+        if (
+            mensagem_anterior is None
+            or mensagem_anterior["texto"] != depois["texto"]
+            or mensagem_anterior["classe"] != depois["classe"]
+        ):
+            novas_mensagens.append(depois["texto"])
+
+    erros = procurar_palavras(
+        " ".join(novas_mensagens),
+        PALAVRAS["erro"]
+    )
+
+    if erros:
+
+        pontos -= 10
+
+        fatores.append({
             "nome": "Indicadores de erro",
             "pontos": -10,
-            "detalhe": erros
-            })
-    
-            evidencias.append(
-                f"Indicadores de erro encontrados: {erros}"
-            )
+            "detalhe": erros,
+            "mensagens": novas_mensagens
+        })
+
+        evidencias.append(
+            f"Indicadores de erro encontrados: {erros}"
+        )
+
 
     # 2. Indicadores de sucesso
+
     sucessos = procurar_palavras(
-            estado_depois["texto"],
-            PALAVRAS["sucesso"]
-        )
-    
+        estado_depois["texto"],
+        PALAVRAS["sucesso"]
+    )
+
     if sucessos:
-    
+
         pontos += 10
 
         fatores.append({
@@ -65,7 +95,7 @@ def avaliar_login(link, estado_antes, estado_depois,
             "pontos": 10,
             "detalhe": sucessos
         })
-    
+
         evidencias.append(
             f"Indicadores de sucesso encontrados: {sucessos}"
         )

@@ -110,6 +110,11 @@ def preencher_formulario(resultado, usuario, senha, botao, link, tempo_deteccao,
         "usuario": usuario,
         "tempo_deteccao": tempo_deteccao,
         "metodo_deteccao": metodo,
+        "deteccao_campos": {
+            "Usuário": resultado["usuario"]["origem"],
+            "Senha": resultado["senha"]["origem"],
+            "Botão de login": resultado["botao"]["origem"]
+        },
 
         "estado_antes": estado_antes,
         "estado_depois": estado_depois,
@@ -118,7 +123,29 @@ def preencher_formulario(resultado, usuario, senha, botao, link, tempo_deteccao,
         "resultado": classificacao,
 
         "evidencias": evidencias,
-        "fatores": fatores
+        "fatores": fatores,
+
+        
+        #"deteccao_campos": {
+         #   "Usuário": (
+          #      resultado["usuario"]["origem"]
+           #     if resultado["usuario"] is not None
+            #    else "Não encontrado"
+            #),
+
+            #"Senha": (
+             #   resultado["senha"]["origem"]
+              #  if resultado["senha"] is not None
+               # else "Não encontrado"
+            #),
+
+            #"Botão de login": (
+             #   resultado["botao"]["origem"]
+              #  if resultado["botao"] is not None
+               # else "Não encontrado"
+            #)
+             #   },
+
     }
     gerar_relatorio(relatorio)
 

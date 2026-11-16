@@ -20,6 +20,33 @@ def gerar_relatorio(dados):
     else:
         classe_resultado = "inconclusivo"
 
+    # A origem individual de cada campo permite identificar combinações
+    # de estratégias. O get() mantém compatibilidade com relatórios antigos.
+
+    linhas_deteccao = ""
+
+    for elemento, origem in dados.get("deteccao_campos", {}).items():
+
+        linhas_deteccao += f"""
+            <tr>
+                <td>{escape(str(elemento))}</td>
+                <td>{escape(str(origem))}</td>
+            </tr>
+        """
+
+    secao_deteccao = ""
+    if linhas_deteccao:
+        secao_deteccao = f"""
+        <h2>Estratégias de detecção dos elementos</h2>
+        <table>
+            <tr>
+                <th>Elemento</th>
+                <th>Estratégia utilizada</th>
+            </tr>
+            {linhas_deteccao}
+        </table>
+        """
+
     html = f"""
     <!DOCTYPE html>
     <html>
@@ -126,6 +153,7 @@ def gerar_relatorio(dados):
             {dados["tempo_deteccao"]:.3f} segundos
         </p>
 
+        {secao_deteccao}
 
         <h2>Critérios de avaliação</h2>
 
@@ -137,7 +165,21 @@ def gerar_relatorio(dados):
                 <th>Detalhe</th>
             </tr>
     """
+    #Adiciona a tabela de como os campos foram detectados
+    #for elemento, origem in dados["deteccao_campos"].items():
 
+     #   html += f"""
+      #  <tr>
+       #     <td>{escape(str(elemento))}</td>
+        #    <td>{escape(str(origem))}</td>
+        #</tr>
+        #"""
+
+    #html += """
+    #</table>
+    #"""
+
+    
     # Adiciona TODOS os fatores na tabela
     for fator in dados["fatores"]:
 
