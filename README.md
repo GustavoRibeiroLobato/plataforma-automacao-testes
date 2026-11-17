@@ -107,7 +107,6 @@ As classificações representam uma estimativa baseada nas evidências coletadas
 **Formulário de login e tentativa de autenticação com falha**
 
 <div align="center">
-  <img src="campos_login_detectados_falha.png" width="45%">
   <img src="falha_login.png" width="45%">
 </div>
 
@@ -122,7 +121,7 @@ As classificações representam uma estimativa baseada nas evidências coletadas
 ├── avaliador_login.py
 ├── palavras_chave.py
 ├── relatorio.py
-├── evidencias/
+├── diario de desenvolvimento/
 ├── tests/
 │   ├── conftest.py
 │   ├── test_avaliador_login.py
@@ -141,8 +140,8 @@ As classificações representam uma estimativa baseada nas evidências coletadas
 ### 1. Clone o repositório
 
 ```bash
-git clone https://github.com/GustavoRibeiroLobato/plataforma-automacao-testes
-cd Plataforma de teste
+git clone https://github.com/GustavoRibeiroLobato/plataforma-automacao-testes.git
+cd plataforma-automacao-testes
 ```
 
 ### 2. Crie um ambiente virtual
@@ -195,7 +194,7 @@ Para executar a suíte de testes, utilize:
 pytest -v
 ```
 
-**Resultado atual:** 54 testes automatizados aprovados.
+**Resultado atual: 54 testes automatizados aprovados.**
 
 Os testes verificam componentes como:
 
