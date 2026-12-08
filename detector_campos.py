@@ -86,12 +86,6 @@ def eh_botao_login(botao):
     ):
         return True
 
-    print("DEBUG texto:", repr(texto))
-    print("DEBUG aria:", repr(aria))
-    print("DEBUG title:", repr(title))
-    print("DEBUG value:", repr(value))
-    print("DEBUG rotulo:", repr(rotulo))
-    print("DEBUG tipo:", repr(tipo))
 
     #3. Se existe um rótulo, mas ele não indica login,
     # não considera o botão como botão de autenticação.
@@ -186,34 +180,34 @@ def detectar_por_estrutura(page):
 
         campo = inputs.nth(i)
 
-        tipo = (campo.get_attribute("type") or "").lower()
-        nome = (campo.get_attribute("name") or "").lower()
-        placeholder = (campo.get_attribute("placeholder") or "").lower()
-        identificador = (campo.get_attribute("id") or "").lower()
+        try:
+            if not campo.is_visible():
+                continue
 
-        texto = f"{tipo} {nome} {placeholder} {identificador}"
+            tipo = (campo.get_attribute("type") or "").lower()
+            nome = (campo.get_attribute("name") or "").lower()
+            placeholder = (campo.get_attribute("placeholder") or "").lower()
+            identificador = (campo.get_attribute("id") or "").lower()
 
+            texto = f"{tipo} {nome} {placeholder} {identificador}"
 
-        if resultado["usuario"] is None:
-            if any(p in texto for p in PALAVRAS["usuario"]):
-                resultado["usuario"] = {
-                    "locator": campo,
-                    "origem": "Estrutura"
-                }
+            if resultado["usuario"] is None:
+                if any(p in texto for p in PALAVRAS["usuario"]):
+                    resultado["usuario"] = {
+                        "locator": campo,
+                        "origem": "Estrutura"
+                    }
 
-        if resultado["senha"] is None:
-            if any(p in texto for p in PALAVRAS["senha"]):
-                resultado["senha"] = {
-                    "locator": campo,
-                    "origem": "Estrutura"
-                }
+            if resultado["senha"] is None:
+                if any(p in texto for p in PALAVRAS["senha"]):
+                    resultado["senha"] = {
+                        "locator": campo,
+                        "origem": "Estrutura"
+                    }
 
-        #if resultado["botao"] is None:
-         #   if "login" in texto or "entrar" in texto:
-          #      resultado["botao"] = {
-           #         "locator": campo,
-            #        "origem": "Estrutura"
-             #   }
+        except Exception:
+            continue
+
 
     buttons = form.locator("button, input[type='submit'], input[type='button']")
 
@@ -237,11 +231,6 @@ def detectar_por_estrutura(page):
         except Exception:
             continue
 
-    print("Quantidade de botões:", buttons.count())
-    print("Buttons:", form.locator("button").count())
-    print("Submit:", form.locator("input[type='submit']").count())
-    print("Input Button:", form.locator("input[type='button']").count())
-    print("Role Button:", form.locator("[role='button']").count())
     return resultado
 
 

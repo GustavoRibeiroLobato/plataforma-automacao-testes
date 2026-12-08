@@ -37,31 +37,64 @@ def avaliar_login(link, estado_antes, estado_depois,
     mensagens_antes = estado_antes.get("mensagens", [])
     mensagens_depois = estado_depois.get("mensagens", [])
 
-    novas_mensagens = []
+    mensagens_analisadas = []
 
     for depois in mensagens_depois:
+
         mensagem_anterior = next(
             (
                 antes for antes in mensagens_antes
-                if antes["id"] == depois["id"]
-                and antes["seletor"] == depois["seletor"]
+                if antes["seletor"] == depois["seletor"]
+                and (
+                    (
+                        depois.get("id")
+                        and antes.get("id") == depois.get("id")
+                    )
+                    or (
+                        not depois.get("id")
+                        and not antes.get("id")
+                        and antes.get("indice") == depois.get("indice")
+                    )
+                )
             ),
             None
         )
 
-        # Considera nova quando o elemento não existia antes
-        # ou quando seu texto ou sua classe foram alterados.
-        if (
-            mensagem_anterior is None
-            or mensagem_anterior["texto"] != depois["texto"]
+        mensagem = dict(depois)
+
+        if mensagem_anterior is None:
+            mensagem["situacao"] = "NOVA"
+
+        elif (
+            mensagem_anterior["texto"] != depois["texto"]
             or mensagem_anterior["classe"] != depois["classe"]
         ):
-            novas_mensagens.append(depois["texto"])
+            mensagem["situacao"] = "ALTERADA"
+
+        else:
+            mensagem["situacao"] = "PREEXISTENTE"
+
+        mensagens_analisadas.append(mensagem)
+
+    # Somente mensagens novas ou alteradas podem influenciar
+    # a avaliação de erro.
+    mensagens_relevantes = [
+        mensagem for mensagem in mensagens_analisadas
+        if mensagem["situacao"] in ("NOVA", "ALTERADA")
+    ]
 
     erros = procurar_palavras(
-        " ".join(novas_mensagens),
+        " ".join(
+            mensagem["texto"]
+            for mensagem in mensagens_relevantes
+        ),
         PALAVRAS["erro"]
     )
+
+    mensagens_de_erro = [
+        mensagem for mensagem in mensagens_relevantes
+        if procurar_palavras(mensagem["texto"], PALAVRAS["erro"])
+    ]
 
     if erros:
 
@@ -71,7 +104,7 @@ def avaliar_login(link, estado_antes, estado_depois,
             "nome": "Indicadores de erro",
             "pontos": -10,
             "detalhe": erros,
-            "mensagens": novas_mensagens
+            "mensagens": mensagens_de_erro
         })
 
         evidencias.append(
@@ -82,9 +115,20 @@ def avaliar_login(link, estado_antes, estado_depois,
     # 2. Indicadores de sucesso
 
     sucessos = procurar_palavras(
-        estado_depois["texto"],
+        " ".join(
+            mensagem["texto"]
+            for mensagem in mensagens_relevantes
+        ),
         PALAVRAS["sucesso"]
     )
+
+    mensagens_de_sucesso = [
+        mensagem for mensagem in mensagens_relevantes
+        if procurar_palavras(
+            mensagem["texto"],
+            PALAVRAS["sucesso"]
+        )
+    ]
 
     if sucessos:
 
@@ -93,7 +137,8 @@ def avaliar_login(link, estado_antes, estado_depois,
         fatores.append({
             "nome": "Indicadores de sucesso",
             "pontos": 10,
-            "detalhe": sucessos
+            "detalhe": sucessos,
+            "mensagens": mensagens_de_sucesso
         })
 
         evidencias.append(
@@ -116,7 +161,7 @@ def avaliar_login(link, estado_antes, estado_depois,
 
             evidencias.append("Formulário de login continua visível")
 
-        else:
+        elif not usuario_visivel and not senha_visivel and not botao_visivel:
             pontos += 3
 
             fatores.append({
@@ -125,6 +170,15 @@ def avaliar_login(link, estado_antes, estado_depois,
             })
 
             evidencias.append("Formulário de login não está mais visível")
+        
+        else:
+
+            fatores.append({
+                "nome": "Formulário parcialmente visível",
+                "pontos": 0
+            })
+
+            evidencias.append("Apenas parte dos elementos do formulário desapareceu")
 
     except Exception:
         pontos += 2
@@ -177,11 +231,9 @@ def avaliar_login(link, estado_antes, estado_depois,
 
     if url_inicial != url_final:
 
-        pontos += 2
-
         fatores.append({
             "nome": "Mudança de URL",
-            "pontos": 2,
+            "pontos": 0,
             "detalhe": f"{url_inicial} → {url_final}"
         })
 
@@ -191,11 +243,28 @@ def avaliar_login(link, estado_antes, estado_depois,
 
     else:
 
+        fatores.append({
+        "nome": "URL permaneceu a mesma",
+        "pontos": 0,
+        "detalhe": url_final
+        })
+
         evidencias.append(
             "URL permaneceu a mesma"
         )
-        
 
+
+        # 8. Prioridade para mensagens explícitas de erro
+
+    if erros:
+        pontos = min(pontos, -5)
+
+        evidencias.append(
+            "Regra de prioridade aplicada: "
+            "mensagem explícita de erro impede "
+            "a classificação como sucesso provável."
+        )
+        
 
     return pontos, evidencias, fatores
 

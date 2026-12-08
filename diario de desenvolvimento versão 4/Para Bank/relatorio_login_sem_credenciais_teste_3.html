@@ -1,0 +1,280 @@
+
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="UTF-8">
+
+        <title>Relatório de Teste de Login</title>
+
+        <style>
+
+            body {
+                font-family: Arial, sans-serif;
+                margin: 40px;
+                color: #333;
+            }
+
+            h1 {
+                color: #333;
+            }
+
+            h2 {
+                margin-top: 30px;
+            }
+
+            .sucesso {
+                color: green;
+                font-weight: bold;
+            }
+
+            .falha {
+                color: red;
+                font-weight: bold;
+            }
+
+            .inconclusivo {
+                color: orange;
+                font-weight: bold;
+            }
+
+            table {
+                border-collapse: collapse;
+                width: 100%;
+                margin-top: 15px;
+            }
+
+            th, td {
+                border: 1px solid #ccc;
+                padding: 10px;
+                text-align: left;
+            }
+
+            th {
+                background: #eee;
+            }
+
+            .pontuacao {
+                font-size: 20px;
+                font-weight: bold;
+            }
+
+            .evidencias {
+                margin-top: 10px;
+            }
+
+        </style>
+
+    </head>
+
+    <body>
+
+        <h1>Relatório de Teste de Login</h1>
+
+        <hr>
+
+        <h2>Informações do teste</h2>
+
+        <p>
+            <strong>Data:</strong>
+            04/12/2026 12:10:32
+        </p>
+
+        <p>
+            <strong>URL inicial:</strong>
+            https://parabank.parasoft.com/parabank/index.htm?ConnType=JDBC
+        </p>
+
+        <p>
+            <strong>URL final:</strong>
+            https://parabank.parasoft.com/parabank/login.htm;jsessionid=0B08DCA469FF0F0935CEC06061899D68
+        </p>
+
+        <p>
+            <strong>Usuário:</strong>
+            
+        </p>
+
+        <p>
+            <strong>Método de detecção:</strong>
+            Locators conhecidos
+        </p>
+
+        <h2>Desempenho da execução</h2>
+
+        <table>
+            <tr>
+                <th>Métrica</th>
+                <th>Tempo</th>
+            </tr>
+
+            <tr>
+                <td>Preparação da página</td>
+                <td>2.326 s</td>
+            </tr>
+
+            <tr>
+                <td>Detecção dos elementos</td>
+                <td>0.143 s</td>
+            </tr>
+
+            <tr>
+                <td>Destaque visual</td>
+                <td>0.112 s</td>
+            </tr>
+
+            <tr>
+                <td><strong>Tempo total até o destaque</strong></td>
+                <td><strong>2.582 s</strong></td>
+            </tr>
+        </table>
+
+        
+        <h2>Estratégias de detecção dos elementos</h2>
+        <table>
+            <tr>
+                <th>Elemento</th>
+                <th>Estratégia utilizada</th>
+            </tr>
+            
+            <tr>
+                <td>Usuário</td>
+                <td>Atributo name = &#x27;username&#x27;</td>
+            </tr>
+        
+            <tr>
+                <td>Senha</td>
+                <td>Tipo do input - password</td>
+            </tr>
+        
+            <tr>
+                <td>Botão de login</td>
+                <td>Role button - Log In</td>
+            </tr>
+        
+        </table>
+        
+
+        
+        <h2>Mensagens de erro identificadas</h2>
+
+        <table>
+            <tr>
+                <th>Indicador</th>
+                <th>Situação</th>
+                <th>Considerado na avaliação?</th>
+            </tr>
+
+            
+                    <tr>
+                        <td>Error!</td>
+                        <td>NOVA</td>
+                        <td>Sim</td>
+                    </tr>
+                
+        </table>
+        
+
+        
+
+        <h2>Critérios de avaliação</h2>
+
+        <table>
+
+            <tr>
+                <th>Critério</th>
+                <th>Pontos</th>
+                <th>Detalhe</th>
+            </tr>
+    
+            <tr>
+                <td>Indicadores de erro</td>
+                <td>-10</td>
+                <td>error, erro</td>
+            </tr>
+        
+            <tr>
+                <td>Formulário continua visível</td>
+                <td>-3</td>
+                <td></td>
+            </tr>
+        
+            <tr>
+                <td>Mudança na quantidade de elementos</td>
+                <td>1</td>
+                <td>30</td>
+            </tr>
+        
+            <tr>
+                <td>Mudança no conteúdo textual</td>
+                <td>1</td>
+                <td></td>
+            </tr>
+        
+            <tr>
+                <td>Mudança na altura</td>
+                <td>1</td>
+                <td></td>
+            </tr>
+        
+            <tr>
+                <td>Mudança de URL</td>
+                <td>0</td>
+                <td>https://parabank.parasoft.com/parabank/index.htm?ConnType=JDBC → https://parabank.parasoft.com/parabank/login.htm;jsessionid=0B08DCA469FF0F0935CEC06061899D68</td>
+            </tr>
+        
+
+        </table>
+
+
+        <h2>Resultado</h2>
+
+        <p class="pontuacao">
+            Pontuação: -10
+        </p>
+
+        <p>
+            <strong>Classificação:</strong>
+            <span class="falha">
+                FALHA PROVÁVEL
+            </span>
+        </p>
+
+
+        <h2>Evidências</h2>
+
+        <ul class="evidencias">
+    
+            <li>
+                Indicadores de erro encontrados: [&#x27;error&#x27;, &#x27;erro&#x27;]
+            </li>
+        
+            <li>
+                Formulário de login continua visível
+            </li>
+        
+            <li>
+                Quantidade de elementos mudou significativamente: 30
+            </li>
+        
+            <li>
+                Conteúdo textual da página mudou
+            </li>
+        
+            <li>
+                Altura da página mudou
+            </li>
+        
+            <li>
+                URL mudou de https://parabank.parasoft.com/parabank/index.htm?ConnType=JDBC para https://parabank.parasoft.com/parabank/login.htm;jsessionid=0B08DCA469FF0F0935CEC06061899D68
+            </li>
+        
+            <li>
+                Regra de prioridade aplicada: mensagem explícita de erro impede a classificação como sucesso provável.
+            </li>
+        
+
+        </ul>
+
+    </body>
+    </html>
+    

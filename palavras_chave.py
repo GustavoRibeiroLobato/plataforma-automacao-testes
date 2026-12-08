@@ -45,19 +45,24 @@ PALAVRAS = {
         "lembrar",
     ],
     "sucesso": [
-        "olá",
         "meus pedidos",
-        "produtos",
-        "products",
-        "pagina inicial",
         "dashboard",
-        "welcome",
-        "bem vindo",
         "logout",
+        "log out",
         "sair",
+        "minha conta",
         "perfil",
         "profile",
-        "cart"
+
+        "bem-vindo",
+        "bem vindo",
+        "welcome",
+        "successfully logged in",
+        "login realizado",
+        "login efetuado",
+        "autenticação realizada",
+        "autenticado com sucesso"
+        
     ],
 
     "erro": [
@@ -68,6 +73,15 @@ PALAVRAS = {
         "error",
         "erro",
         "failed",
-        "falhou"
+        "falhou",
+        "desculpe",
+        "sorry",
+        "required",
+        "requerido",
+        "could not be verified",
+        "not verified",
+        "authentication failed",
+        "login failed",
+        "unable to log in"
     ]
 }

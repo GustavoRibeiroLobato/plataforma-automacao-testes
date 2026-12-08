@@ -11,6 +11,8 @@ def gerar_relatorio(dados):
     data = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
 
     resultado = dados["resultado"]
+    tempos = dados.get("tempos", {})
+
 
     # Define uma classe CSS de acordo com o resultado
     if resultado == "SUCESSO PROVÁVEL":
@@ -47,6 +49,82 @@ def gerar_relatorio(dados):
         </table>
         """
 
+        # Identifica mensagens de erro consideradas na avaliação.
+    linhas_mensagens = ""
+
+    for fator in dados.get("fatores", []):
+
+        if fator["nome"] == "Indicadores de erro":
+
+            for mensagem in fator.get("mensagens", []):
+
+                linhas_mensagens += f"""
+                    <tr>
+                        <td>{escape(str(mensagem.get("texto", "")))}</td>
+                        <td>{escape(str(mensagem.get("situacao", "Identificada")))}</td>
+                        <td>Sim</td>
+                    </tr>
+                """
+
+    secao_mensagens = ""
+
+    if linhas_mensagens:
+        secao_mensagens = f"""
+        <h2>Mensagens de erro identificadas</h2>
+
+        <table>
+            <tr>
+                <th>Indicador</th>
+                <th>Situação</th>
+                <th>Considerado na avaliação?</th>
+            </tr>
+
+            {linhas_mensagens}
+        </table>
+        """
+    linhas_sucesso = ""
+
+    for fator in dados.get("fatores", []):
+
+        if fator["nome"] in (
+            "Indicadores de sucesso",
+            "Indicador de sucesso"
+        ):
+
+            for mensagem in fator.get("mensagens", []):
+                linhas_sucesso += f"""
+                    <tr>
+                        <td>{escape(str(mensagem.get("texto", "")))}</td>
+                        <td>{escape(str(mensagem.get("situacao", "Identificado")))}</td>
+                        <td>Sim</td>
+                    </tr>
+                """
+
+    secao_sucesso = ""
+
+    if linhas_sucesso:
+        secao_sucesso = f"""
+        <h2>Indicadores de sucesso identificados</h2>
+
+        <table>
+            <tr>
+                <th>Indicador</th>
+                <th>Situação</th>
+                <th>Considerado na avaliação?</th>
+            </tr>
+
+            {linhas_sucesso}
+        </table>
+        """
+
+    def formatar_tempo(chave):
+        valor = tempos.get(chave)
+
+        if valor is None:
+            return "Não registrado"
+
+        return f"{valor:.3f} s"
+    
     html = f"""
     <!DOCTYPE html>
     <html>
@@ -148,12 +226,40 @@ def gerar_relatorio(dados):
             {escape(str(dados["metodo_deteccao"]))}
         </p>
 
-        <p>
-            <strong>Tempo de detecção:</strong>
-            {dados["tempo_deteccao"]:.3f} segundos
-        </p>
+        <h2>Desempenho da execução</h2>
+
+        <table>
+            <tr>
+                <th>Métrica</th>
+                <th>Tempo</th>
+            </tr>
+
+            <tr>
+                <td>Preparação da página</td>
+                <td>{formatar_tempo("preparacao")}</td>
+            </tr>
+
+            <tr>
+                <td>Detecção dos elementos</td>
+                <td>{formatar_tempo("deteccao")}</td>
+            </tr>
+
+            <tr>
+                <td>Destaque visual</td>
+                <td>{formatar_tempo("destaque")}</td>
+            </tr>
+
+            <tr>
+                <td><strong>Tempo total até o destaque</strong></td>
+                <td><strong>{formatar_tempo("total")}</strong></td>
+            </tr>
+        </table>
 
         {secao_deteccao}
+
+        {secao_mensagens}
+
+        {secao_sucesso}
 
         <h2>Critérios de avaliação</h2>
 
@@ -165,25 +271,11 @@ def gerar_relatorio(dados):
                 <th>Detalhe</th>
             </tr>
     """
-    #Adiciona a tabela de como os campos foram detectados
-    #for elemento, origem in dados["deteccao_campos"].items():
-
-     #   html += f"""
-      #  <tr>
-       #     <td>{escape(str(elemento))}</td>
-        #    <td>{escape(str(origem))}</td>
-        #</tr>
-        #"""
-
-    #html += """
-    #</table>
-    #"""
-
     
     # Adiciona TODOS os fatores na tabela
     for fator in dados["fatores"]:
 
-        detalhe = fator.get("detalhe", "")
+        detalhe = fator.get("detalhe", fator.get("detalhes", ""))
 
         if isinstance(detalhe, list):
             detalhe = ", ".join(str(item) for item in detalhe)

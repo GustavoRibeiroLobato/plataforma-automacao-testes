@@ -1,4 +1,5 @@
 from time import sleep
+from palavras_chave import PALAVRAS
 
 def coletar_estado(page):
     """
@@ -24,55 +25,87 @@ def coletar_estado(page):
 
 def coletar_mensagens_visiveis(page):
     """
-    Coleta mensagens exibidas em elementos normalmente
-    utilizados para apresentar erros ou notificações.
+    Coleta mensagens visíveis utilizadas como indicadores
+    de erro ou sucesso, evitando registrar o mesmo elemento
+    mais de uma vez.
     """
 
     seletores = [
         '[role="alert"]',
         '[aria-live]',
+        '[role="status"]',
         '[id*="error" i]',
         '[class*="error" i]',
         '.alert',
-        '.invalid'
+        '.invalid',
+        'a, button, [role="button"]',
+        'h1, h2, h3, h4, p'
     ]
+
+    seletor_combinado = ", ".join(seletores)
+    elementos = page.locator(seletor_combinado)
 
     mensagens = []
 
-    for seletor in seletores:
+    for i in range(elementos.count()):
 
-        elementos = page.locator(seletor)
+        elemento = elementos.nth(i)
 
         try:
-            quantidade = elementos.count()
+            if not elemento.is_visible():
+                continue
+
+            texto = elemento.inner_text().strip()
+
+            if not texto:
+                continue
+
+            texto_lower = texto.lower()
+
+            possui_sucesso = any(
+                palavra.lower() in texto_lower
+                for palavra in PALAVRAS["sucesso"]
+            )
+
+            possui_erro = any(
+                palavra.lower() in texto_lower
+                for palavra in PALAVRAS["erro"]
+            )
+
+            # Identifica qual seletor corresponde ao elemento.
+            seletor = elemento.evaluate(
+                """
+                (el, seletores) =>
+                    seletores.find(seletor => el.matches(seletor))
+                """,
+                seletores
+            )
+
+            # Links e botões só são considerados indicadores
+            # quando apresentam uma palavra de sucesso.
+            if seletor == 'a, button, [role="button"]':
+                if not possui_sucesso:
+                    continue
+
+            # Títulos e parágrafos precisam apresentar
+            # uma palavra de sucesso ou erro.
+            if seletor == 'h1, h2, h3, h4, p':
+                if not (possui_sucesso or possui_erro):
+                    continue
+
+            mensagem = {
+                "seletor": seletor,
+                "indice": i,
+                "id": elemento.get_attribute("id"),
+                "classe": elemento.get_attribute("class"),
+                "texto": texto,
+                "locator": elemento
+            }
+
+            mensagens.append(mensagem)
+
         except Exception:
             continue
-
-        for i in range(quantidade):
-
-            elemento = elementos.nth(i)
-
-            try:
-                if elemento.is_visible():
-
-                    texto = elemento.inner_text().strip()
-
-                    if not texto:
-                        continue
-
-                    mensagem = {
-                        "seletor": seletor,
-                        "id": elemento.get_attribute("id"),
-                        "classe": elemento.get_attribute("class"),
-                        "texto": texto
-                    }
-
-                    # Evita registrar o mesmo elemento mais de uma vez.
-                    if mensagem not in mensagens:
-                        mensagens.append(mensagem)
-
-            except Exception:
-                continue
 
     return mensagens
 
@@ -102,9 +135,9 @@ def esperar_pagina_estavel(page,
         try:
             estado = coletar_estado(page)
 
+
         except Exception:
-            # Durante uma navegação, o DOM pode ficar temporariamente
-            # indisponível. Nesse caso, reinicia a contagem de estabilidade.
+            # Durante uma navegação, o DOM pode ficar temporariamente  indisponível. Nesse caso, reinicia a contagem de estabilidade.
             iguais = 0
             sleep(intervalo)
             continue
@@ -122,8 +155,7 @@ def esperar_pagina_estavel(page,
             ultimo_estado = estado_comparacao
 
 
-        # Considera a página estável após atingir a quantidade
-        # definida de verificações consecutivas sem alterações.
+        # Considera a página estável após atingir a quantidade definida de verificações consecutivas sem alterações.
         if iguais >= estabilidade:
             print("\nPágina estabilizada.\n")
             return True
@@ -132,3 +164,95 @@ def esperar_pagina_estavel(page,
 
     print("Tempo limite atingido ao esperar estabilização.")
     return False
+
+
+def aguardar_resultado_login(page, timeout=20, intervalo=0.3, mensagens_antes=None):
+    """
+    Aguarda até encontrar uma evidência de sucesso ou erro
+    após a tentativa de autenticação.
+
+    Mensagens que já existiam antes do clique são ignoradas,
+    desde que permaneçam inalteradas.
+
+    Retorna:
+        "sucesso": quando encontra um indicador de sucesso.
+        "erro": quando encontra um indicador de erro.
+        None: quando nenhuma evidência é encontrada no prazo.
+    """
+
+    import time
+
+    if mensagens_antes is None:
+        mensagens_antes = []
+
+    inicio = time.perf_counter()
+
+    while time.perf_counter() - inicio < timeout:
+
+        try:
+            mensagens_depois = coletar_mensagens_visiveis(page)
+
+            mensagens_relevantes = []
+
+            for depois in mensagens_depois:
+
+                mensagem_anterior = next(
+                    (
+                        antes for antes in mensagens_antes
+                        if antes["seletor"] == depois["seletor"]
+                        and (
+                            (
+                                depois.get("id")
+                                and antes.get("id") == depois.get("id")
+                            )
+                            or (
+                                not depois.get("id")
+                                and not antes.get("id")
+                                and antes.get("indice") == depois.get("indice")
+                            )
+                        )
+                    ),
+                    None
+                )
+
+                # Mensagem que não existia antes do clique.
+                if mensagem_anterior is None:
+                    mensagens_relevantes.append(depois)
+
+                # Mensagem que já existia, mas teve texto ou classe alterados.
+                elif (
+                    mensagem_anterior["texto"] != depois["texto"]
+                    or mensagem_anterior["classe"] != depois["classe"]
+                ):
+                    mensagens_relevantes.append(depois)
+
+            textos = [
+                mensagem["texto"].lower()
+                for mensagem in mensagens_relevantes
+            ]
+
+            possui_erro = any(
+                palavra.lower() in texto
+                for texto in textos
+                for palavra in PALAVRAS["erro"]
+            )
+
+            possui_sucesso = any(
+                palavra.lower() in texto
+                for texto in textos
+                for palavra in PALAVRAS["sucesso"]
+            )
+
+            # O erro tem prioridade caso os dois indicadores apareçam.
+            if possui_erro:
+                return "erro"
+
+            if possui_sucesso:
+                return "sucesso"
+
+        except Exception:
+            pass
+
+        sleep(intervalo)
+
+    return None

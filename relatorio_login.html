@@ -76,22 +76,22 @@
 
         <p>
             <strong>Data:</strong>
-            14/11/2026 00:05:20
+            08/12/2026 12:08:40
         </p>
 
         <p>
             <strong>URL inicial:</strong>
-            https://opensource-demo.orangehrmlive.com/web/index.php/auth/login
+            https://parabank.parasoft.com/parabank/index.htm?
         </p>
 
         <p>
             <strong>URL final:</strong>
-            https://opensource-demo.orangehrmlive.com/web/index.php/auth/login
+            https://parabank.parasoft.com/parabank/login.htm;jsessionid=9DA984307888077082A0E73A71ED9733
         </p>
 
         <p>
             <strong>Usuário:</strong>
-            Admin
+            Usuario
         </p>
 
         <p>
@@ -99,10 +99,34 @@
             Locators conhecidos
         </p>
 
-        <p>
-            <strong>Tempo de detecção:</strong>
-            0.202 segundos
-        </p>
+        <h2>Desempenho da execução</h2>
+
+        <table>
+            <tr>
+                <th>Métrica</th>
+                <th>Tempo</th>
+            </tr>
+
+            <tr>
+                <td>Preparação da página</td>
+                <td>3.133 s</td>
+            </tr>
+
+            <tr>
+                <td>Detecção dos elementos</td>
+                <td>0.160 s</td>
+            </tr>
+
+            <tr>
+                <td>Destaque visual</td>
+                <td>0.103 s</td>
+            </tr>
+
+            <tr>
+                <td><strong>Tempo total até o destaque</strong></td>
+                <td><strong>3.396 s</strong></td>
+            </tr>
+        </table>
 
         
         <h2>Estratégias de detecção dos elementos</h2>
@@ -114,20 +138,48 @@
             
             <tr>
                 <td>Usuário</td>
-                <td>Placeholder - Username</td>
+                <td>Atributo name = &#x27;username&#x27;</td>
             </tr>
         
             <tr>
                 <td>Senha</td>
-                <td>Placeholder - Password</td>
+                <td>Tipo do input - password</td>
             </tr>
         
             <tr>
                 <td>Botão de login</td>
-                <td>Role button - Login</td>
+                <td>Role button - Log In</td>
             </tr>
         
         </table>
+        
+
+        
+        <h2>Mensagens de erro identificadas</h2>
+
+        <table>
+            <tr>
+                <th>Indicador</th>
+                <th>Situação</th>
+                <th>Considerado na avaliação?</th>
+            </tr>
+
+            
+                    <tr>
+                        <td>Error!</td>
+                        <td>NOVA</td>
+                        <td>Sim</td>
+                    </tr>
+                
+                    <tr>
+                        <td>The username and password could not be verified.</td>
+                        <td>NOVA</td>
+                        <td>Sim</td>
+                    </tr>
+                
+        </table>
+        
+
         
 
         <h2>Critérios de avaliação</h2>
@@ -143,7 +195,7 @@
             <tr>
                 <td>Indicadores de erro</td>
                 <td>-10</td>
-                <td>invalid</td>
+                <td>error, erro, could not be verified</td>
             </tr>
         
             <tr>
@@ -155,7 +207,7 @@
             <tr>
                 <td>Mudança na quantidade de elementos</td>
                 <td>1</td>
-                <td>5</td>
+                <td>32</td>
             </tr>
         
             <tr>
@@ -168,6 +220,12 @@
                 <td>Mudança na altura</td>
                 <td>1</td>
                 <td></td>
+            </tr>
+        
+            <tr>
+                <td>Mudança de URL</td>
+                <td>0</td>
+                <td>https://parabank.parasoft.com/parabank/index.htm? → https://parabank.parasoft.com/parabank/login.htm;jsessionid=9DA984307888077082A0E73A71ED9733</td>
             </tr>
         
 
@@ -193,7 +251,7 @@
         <ul class="evidencias">
     
             <li>
-                Indicadores de erro encontrados: [&#x27;invalid&#x27;]
+                Indicadores de erro encontrados: [&#x27;error&#x27;, &#x27;erro&#x27;, &#x27;could not be verified&#x27;]
             </li>
         
             <li>
@@ -201,7 +259,7 @@
             </li>
         
             <li>
-                Quantidade de elementos mudou significativamente: 5
+                Quantidade de elementos mudou significativamente: 32
             </li>
         
             <li>
@@ -213,7 +271,11 @@
             </li>
         
             <li>
-                URL permaneceu a mesma
+                URL mudou de https://parabank.parasoft.com/parabank/index.htm? para https://parabank.parasoft.com/parabank/login.htm;jsessionid=9DA984307888077082A0E73A71ED9733
+            </li>
+        
+            <li>
+                Regra de prioridade aplicada: mensagem explícita de erro impede a classificação como sucesso provável.
             </li>
         
 

@@ -1,87 +1,104 @@
 # Plataforma de Automação de Testes Web
 
-Plataforma desenvolvida em Python para automação e análise de testes funcionais de login em aplicações web.
+Plataforma desenvolvida em Python para automatizar a execução e a análise de testes funcionais de login em aplicações web.
 
-O projeto utiliza Playwright para identificar automaticamente campos de autenticação, preencher formulários, executar tentativas de login e analisar as alterações ocorridas na aplicação.
+O projeto utiliza **Playwright** para interagir com páginas web, identificar automaticamente os elementos de autenticação, preencher formulários e executar tentativas de login. Após a execução, a plataforma coleta evidências da aplicação e utiliza critérios de avaliação para classificar o resultado provável do teste.
 
 ## Objetivo
 
-O objetivo do projeto é desenvolver uma estratégia de automação capaz de testar formulários de login sem depender exclusivamente de seletores específicos de uma aplicação.
+Desenvolver uma solução de automação capaz de executar testes funcionais de login em diferentes aplicações web, reduzindo a dependência de seletores específicos de cada página.
 
-A ferramenta utiliza diferentes estratégias para identificar:
+A plataforma utiliza estratégias complementares para identificar:
 
-- Campo de usuário;
+- Campo de usuário ou e-mail;
 - Campo de senha;
-- Botão de login.
+- Botão de autenticação.
 
-Após a identificação dos elementos, o sistema realiza uma tentativa de autenticação e coleta evidências para determinar o resultado provável do teste.
+Após identificar os elementos, o sistema realiza a tentativa de login, acompanha as alterações da página e analisa as evidências coletadas.
 
-## Tecnologias
+## Tecnologias utilizadas
 
-- Python
-- Playwright
-- Pytest
-- HTML
-- CSS
-- Git
-- GitHub
+- **Python:** linguagem principal do projeto;
+- **Playwright:** automação e interação com aplicações web;
+- **Pytest:** testes automatizados dos módulos internos;
+- **HTML e CSS:** estrutura e apresentação dos relatórios;
+- **Git e GitHub:** versionamento e hospedagem do código.
 
 ## Funcionalidades
 
 ### 1. Detecção automática de elementos
 
-A ferramenta utiliza diferentes estratégias para localizar os elementos do formulário:
+A plataforma utiliza duas estratégias complementares para identificar os elementos do formulário de autenticação.
+
+**Locators conhecidos:**
 
 - `get_by_label()`;
 - `get_by_placeholder()`;
 - Seletores por `id`;
 - Seletores por `name`;
 - Seletores por tipo de input;
-- Análise estrutural do formulário;
-- Análise de atributos de botões.
+- Identificação de botões por função e atributos.
+
+**Análise estrutural:**
+
+Quando algum elemento não é identificado pela primeira estratégia, o sistema realiza uma análise estrutural do formulário para tentar localizar os elementos restantes.
+
+A combinação dessas estratégias permite realizar uma detecção híbrida, aproveitando os elementos encontrados por cada abordagem.
 
 ### 2. Estabilização da página
 
-Após a tentativa de login, a aplicação aguarda a estabilização da página antes de realizar a avaliação.
+Após a tentativa de autenticação, a plataforma acompanha as alterações da página para identificar quando o estado da aplicação se estabiliza.
 
-São analisados:
+São consideradas métricas como:
 
 - Quantidade de elementos;
 - Altura da página;
 - Tamanho do conteúdo textual.
 
+A ferramenta também monitora indicadores de sucesso e erro durante a execução.
+
 ### 3. Avaliação baseada em evidências
 
-O resultado do login é determinado por um sistema de pontuação.
+O resultado da tentativa de login é avaliado por um sistema de pontuação.
 
-Entre os critérios analisados estão:
+Entre os critérios considerados estão:
 
-- Indicadores de sucesso;
-- Indicadores de erro;
-- Permanência do formulário;
-- Alteração na quantidade de elementos;
-- Alteração do conteúdo textual;
-- Alteração da altura da página;
-- Alteração da URL.
+- Presença de mensagens indicativas de sucesso;
+- Presença de mensagens indicativas de erro;
+- Permanência ou desaparecimento do formulário;
+- Alterações na quantidade de elementos;
+- Alterações no conteúdo textual;
+- Alterações na altura da página;
+- Mudanças no endereço da aplicação.
 
-### 4. Geração de relatório
+As evidências são combinadas para produzir uma classificação do resultado.
 
-Ao final do teste, a ferramenta gera um relatório HTML contendo:
+### 4. Destaque visual dos elementos
 
-- Data e hora do teste;
-- URL inicial;
-- URL final;
+Durante a execução, a plataforma aplica destaques visuais aos campos identificados e aos indicadores de resultado.
+
+São utilizadas cores para facilitar a identificação dos campos de usuário, senha e botão de autenticação, além de mensagens indicativas de sucesso ou erro.
+
+### 5. Geração de relatórios
+
+Ao final da execução, a ferramenta gera um relatório em HTML com informações sobre o teste realizado.
+
+Entre os dados apresentados estão:
+
+- Data e hora da execução;
+- URL inicial e URL final;
 - Usuário utilizado;
-- Método de detecção;
-- Tempo de detecção;
+- Origem dos elementos identificados;
+- Estratégia de detecção utilizada;
+- Métricas de tempo;
 - Critérios de avaliação;
-- Pontuação;
-- Classificação;
-- Evidências encontradas.
+- Pontuação obtida;
+- Classificação do resultado;
+- Evidências coletadas.
 
 ## Classificação dos resultados
 
-A ferramenta utiliza a pontuação obtida na avaliação para classificar o resultado:
+A plataforma utiliza os pontos obtidos durante a avaliação para classificar o resultado da tentativa de autenticação.
 
 | Pontuação | Classificação |
 |---|---|
@@ -89,26 +106,27 @@ A ferramenta utiliza a pontuação obtida na avaliação para classificar o resu
 | Menor ou igual a -5 | FALHA PROVÁVEL |
 | Entre -5 e 5 | INCONCLUSIVO |
 
-As classificações representam uma estimativa baseada nas evidências coletadas, não uma garantia absoluta do resultado da autenticação.
+**Importante:** as classificações representam uma estimativa baseada nas evidências observadas durante a execução. Não constituem uma confirmação absoluta de que a autenticação foi concluída ou rejeitada.
 
 ## Evidências visuais
 
+As imagens abaixo apresentam exemplos das etapas e dos resultados produzidos pela plataforma.
+
+### Detecção dos campos de autenticação
+
+![Campos de login detectados](campos_login_detectados.png)
+
 ### Sucesso provável
 
-**Formulário de login e login concluído**
-
-<div align="center">
-  <img src="campos_login_detectados.png" width="45%">
-  <img src="login_concluido.png" width="45%">
-</div>
+![Sucesso provável](sucesso_provavel.png)
 
 ### Falha provável
 
-**Formulário de login e tentativa de autenticação com falha**
+![Falha provável](falha_provavel.png)
 
-<div align="center">
-  <img src="falha_login.png" width="45%">
-</div>
+### Resultado inconclusivo
+
+![Resultado inconclusivo](inconclusivo.png)
 
 ## Estrutura do projeto
 
@@ -178,31 +196,38 @@ python usuario.py
 
 ### 7. Informe os dados para o teste
 
+A plataforma solicitará as informações necessárias no terminal:
+
 ```text
 Link: URL_DO_SITE
 Usuario: USUARIO
 Senha: SENHA
 ```
 
+Informe o endereço da aplicação e as credenciais de uma conta de teste autorizada.
+
 ## Testes automatizados
 
-O projeto utiliza Pytest para verificar o funcionamento dos módulos e das funcionalidades internas da plataforma.
+O projeto utiliza **Pytest** para verificar o funcionamento dos módulos e das funcionalidades internas da plataforma.
 
-Para executar a suíte de testes, utilize:
+Para executar todos os testes, utilize:
 
 ```bash
-pytest -v
+python -m pytest -v
 ```
 
-**Resultado atual: 54 testes automatizados aprovados.**
+**Resultado atual: 81 testes automatizados aprovados.**
 
-Os testes verificam componentes como:
+A suíte de testes verifica:
 
-- Detecção de campos;
-- Avaliação dos resultados;
+- Detecção de campos e botões;
+- Combinação das estratégias de identificação;
+- Avaliação e classificação dos resultados;
+- Identificação de mensagens de sucesso e erro;
 - Estabilização da página;
+- Coleta de evidências;
 - Fluxo de execução;
-- Geração de relatórios.
+- Geração de relatórios HTML.
 
 ## Autor
 
@@ -211,6 +236,3 @@ Os testes verificam componentes como:
 - [GitHub](https://github.com/GustavoRibeiroLobato)
 - [LinkedIn](https://www.linkedin.com/in/gustavo-ribeiro-lobato/)
 
-## Licença
-
-Este projeto está sob a licença MIT. Consulte o arquivo `LICENSE` para mais informações.
